@@ -9,22 +9,22 @@ Synthesize and compare the results using if and case statements
 
 Identify Critical Path and constraints
 
-## Tool Required: 
- Functional Simulation: Incisive Simulator (ncvlog, ncelab, ncsim) 
+# Tool Required: 
+ Functional Simulation: Incisive Simulator (ncvlog, ncelab, ncsim) 
 
- Synthesis: Genus 
+ Synthesis: Genus 
 
-## Design Information and Block Diagram: 
+# Design Information and Block Diagram: 
 The ALU will take in two 32-bit values and a control line. An Arithmetic unit does the following tasks like addition, subtraction, multiplication and logical operations. As the input is given in 32-bit, we get a 32-bit output. The arithmetic will show only one output at a time, so a selector is necessary to select one of the operators. 
 
  <img width="668" height="344" alt="image" src="https://github.com/user-attachments/assets/b5f95c0d-1fd6-4c3c-9a35-11eb9c86cba3" />
 
-#### Figure No 1: Block Diagram of 32 Bit ALU 
+# Figure No 1: Block Diagram of 32 Bit ALU 
 
-## Creating a Workspace:
+# Creating a Workspace:
 Create a folder in your name (Note: Give the folder name without any spaces) and create a new sub-directory named Exp4 or alu_bl_model for the design. Then, open a terminal from the Sub-Directory.
 
-## Creating Source Codes
+# Creating Source Codes
 In the Terminal window, type gedit <filename>.v (ex: gedit alu_case.v).
 
 A Blank Document opens up into which the following source code can be typed.
@@ -33,26 +33,157 @@ A Blank Document opens up into which the following source code can be typed.
 
 To verify the Functionality using the Test Bench
 
-#### Source Code – Using Case Statement :
-(Include program here)
+# Source Code – Using Case Statement :
+``` verilog
+module alu_case (
+    output reg [31:0] y,
+    input  [31:0] a,
+    input  [31:0] b,
+    input  [2:0]  f
+);
+
+always @(*) begin
+    case (f)
+        3'b000: y = a & b;        // AND Operation
+        3'b001: y = a | b;        // OR Operation
+        3'b010: y = ~(a & b);     // NAND Operation
+        3'b011: y = ~(a | b);     // NOR Operation
+        3'b100: y = a ^ b;        // XOR Operation
+        3'b101: y = a + b;        // Addition
+        3'b110: y = a - b;        // Subtraction
+        3'b111: y = a * b;        // Multiplication
+        default: y = 32'bx;
+    endcase
+end
+
+endmodule
+```
 
 Use the Save option or Ctrl+S to save the code, or click on the save option from the top-right corner and close the text file.
 
-#### Creating a Test Bench:
+# Creating a Test Bench:
 Similarly, create your test bench using gedit <filename_tb>.v to open a new blank document (alu_case_tb.v).
 
-#### Test Bench :
-(Include test bench program here)
+# Test Bench :
+```verilog
+module alu_case_tb;
+
+    reg  [31:0] a;
+    reg  [31:0] b;
+    reg  [2:0]  f;
+    wire [31:0] y;
+
+    alu_case dut (
+        .y(y),
+        .a(a),
+        .b(b),
+        .f(f)
+    );
+
+    initial begin
+        a = 32'h00000000;
+        b = 32'h00110001;
+
+        #10 f = 3'b000;
+        #10 f = 3'b001;
+        #10 f = 3'b010;
+        #10 f = 3'b011;
+        #10 f = 3'b100;
+        #10 f = 3'b101;
+        #10 f = 3'b110;
+        #10 f = 3'b111;
+    end
+
+    initial begin
+        #100 $finish;
+    end
+
+endmodule
+```
 
 Use the Save option or Ctrl+S to save the code, or click on the save option from the top-right corner and close the text file.
 
-#### Source Code - Using If Statement :
-(Include program here)
+# Source Code - Using If Statement :
+```verilog
+module alu_ifelseif (
+    output reg [31:0] y,
+    input  [31:0] a,
+    input  [31:0] b,
+    input  [2:0]  f
+);
 
-#### Test Bench :
-(Include program here)
+always @(*) begin
+    if (f == 3'b000)
+        y = a & b;          // AND Operation
 
-Functional Simulation for each design
+    else if (f == 3'b001)
+        y = a | b;          // OR Operation
+
+    else if (f == 3'b010)
+        y = ~(a & b);       // NAND Operation
+
+    else if (f == 3'b011)
+        y = ~(a | b);       // NOR Operation
+
+    else if (f == 3'b100)
+        y = a ^ b;          // XOR Operation
+
+    else if (f == 3'b101)
+        y = a + b;          // Addition
+
+    else if (f == 3'b110)
+        y = a - b;          // Subtraction
+
+    else if (f == 3'b111)
+        y = a * b;          // Multiplication
+
+    else
+        y = 32'bx;
+
+end
+
+endmodule
+```
+
+# Test Bench :
+```verilog
+
+module alu_ifelseif_tb;
+
+    reg  [31:0] a;
+    reg  [31:0] b;
+    reg  [2:0]  f;
+    wire [31:0] y;
+
+    alu_ifelseif dut (
+        .y(y),
+        .a(a),
+        .b(b),
+        .f(f)
+    );
+
+    initial begin
+        a = 32'h00000000;
+        b = 32'h00110001;
+
+        #10 f = 3'b000;
+        #10 f = 3'b001;
+        #10 f = 3'b010;
+        #10 f = 3'b011;
+        #10 f = 3'b100;
+        #10 f = 3'b101;
+        #10 f = 3'b110;
+        #10 f = 3'b111;
+    end
+
+    initial begin
+        #100 $finish;
+    end
+
+endmodule
+```
+
+# Functional Simulation for each design
 
 Invoke the cadence environment by typing the commands below
 
@@ -63,8 +194,10 @@ source /cadence/install/cshrc (mention the path of the tools)
 (The path of cshrc could vary depending on the installation destination)
 
 After this, you can see the window like below
+<img width="1920" height="1080" alt="Screenshot 2026-12-09 185827" src="https://github.com/user-attachments/assets/c48369be-d038-43bf-a89b-928c2fc38099" />
 
-To Launch the Simulation tool
+
+# To Launch the Simulation tool
 
 •linux:/> nclaunch -new& // “-new” option is used for invoking NCVERILOG for the first time for any design
 
@@ -74,7 +207,9 @@ or
 
 It will invoke the nclaunch window for functional simulation. We can compile, elaborate and simulate it using Multiple Steps.
 
-Setting Multi-step simulation
+# Setting Multi-step simulation
+
+<img width="1920" height="1080" alt="Screenshot 2026-12-09 210002" src="https://github.com/user-attachments/assets/12564cc5-bd62-412a-96c7-dc9d84cfaea0" />
 
 Select Multiple Step and then select “Create cds.lib File” as shown in the figure below
 
@@ -90,7 +225,9 @@ We are simulating a verilog design without using any libraries
 
 Click “OK” in the “nclaunch: Open Design Directory” window, as shown in the figure below
 
-#### Fig 2: Selection of Don’t include any libraries
+<img width="1920" height="1080" alt="Screenshot 2026-12-09 210427" src="https://github.com/user-attachments/assets/4505b922-2cca-4366-b486-eb3f9419a16a" />
+
+# Fig 2: Selection of Don’t include any libraries
 An ‘NCLaunch window’ appears as shown in the figure below
 
 Left side, you can see the HDL files. The right side of the window has Worklib and snapshots directories listed.
@@ -99,16 +236,19 @@ Worklib is the directory where all the compiled codes are stored, while Snapshot
 
 To perform the function simulation, the following three steps are involved: Compilation, Elaboration and Simulation.
 
-#### Fig 3: Nclaunch Window
+# Fig 3: Nclaunch Window
 
-#### Step 1: Compilation:
+<img width="1920" height="1080" alt="Screenshot 2026-12-09 210446" src="https://github.com/user-attachments/assets/299a472f-b537-45c4-8016-5eafbd97b64e" />
+
+# Step 1: Compilation:
 – Process to check the correct Verilog language syntax and usage
 
 Inputs: Supplied are Verilog design and test bench codes
 
 Outputs: Compiled database created in mapped library if successful, generates report else error reported in log file
 
-#####  Steps for compilation:
+
+ Steps for compilation:
 	Create work/library directory (most of the latest simulation tools creates automatically)
  
 	Map the work to library created (most of the latest simulation tools creates automatically)
@@ -121,21 +261,23 @@ Left side select the file and in Tools: launch verilog compiler with current sel
 
 Worklib is the directory where all the compiled codes are stored while Snapshot will have output of elaboration which in turn goes for simulation
 
-#### Fig 4: Compiled database in WorkLib
+<img width="1920" height="1080" alt="Screenshot 2026-12-09 210648" src="https://github.com/user-attachments/assets/529f9670-1b9a-4d4d-8f8d-d6ebea8df530" />
+
+# Fig 4: Compiled database in WorkLib
 After compilation, it will come under worklib. You can see on the right side window
 
 select the test bench and compile it. It will come under Worklib. Under Worklib, you can see the module and test bench.
 
 The cds.lib file is an ASCII text file. It defines which libraries are accessible and where they are located. It contains statements that map logical library names to their physical directory paths. For this Design, you will define a library called “worklib”
 
-#### Step 2: Elaboration:
+# Step 2: Elaboration:
 To check the port connections in a hierarchical design
 
 Inputs: Top-level design/test bench Verilog codes
 
 Outputs: Elaborate database updated in the mapped library if successful, generates a report, else error reported in the log file
 
-#####  Steps for elaboration
+# Steps for elaboration
 
 – Run the elaboration command with elaborate options
 
@@ -151,9 +293,9 @@ Outputs: Elaborate database updated in the mapped library if successful, generat
 
 After elaboration, the file will come under snapshot. Select the test bench and simulate it.
 
-#### Fig 5: Elaboration Launch Option
+# Fig 5: Elaboration Launch Option
 
-#### Step 3: Simulation:
+#Step 3: Simulation:
 – Simulate with the given test vectors over a period of time to observe the output behaviour.
 
 Inputs: Compiled and Elaborated top-level module name
@@ -164,9 +306,17 @@ Simulations allow dumping design and test bench signals into a waveform
 
 Steps for simulation – Run the simulation command with simulator options
 
-#### Fig 6: Design Browser window for simulation
+# Fig 6: Design Browser window for simulation
 
-#### Fig 7: Simulation Waveform Window
+<img width="1920" height="1080" alt="Screenshot 2026-12-09 210924" src="https://github.com/user-attachments/assets/9d50aa72-5f91-4a9d-a7e5-13f40cfd6fd9" />
+
+# Fig 7: Simulation Waveform Window
+CASE
+<img width="1920" height="1080" alt="Screenshot 2026-12-09 211713" src="https://github.com/user-attachments/assets/0051dea8-e11c-42e8-9840-06e091e5d1df" />
+
+IFELSEIF
+
+<img width="1920" height="1080" alt="Screenshot 2026-12-09 220037" src="https://github.com/user-attachments/assets/3fb96f5c-5991-4694-bd60-ff3df7855b52" />
 
 Synthesis requires three files as follows,
 
@@ -174,9 +324,8 @@ Synthesis requires three files as follows,
 
 ◦ Verilog/VHDL Files (.v or .vhdl or .vhd)
 
-##### Performing Synthesis
-
-##### Synthesize Design
+ Performing Synthesis
+ Synthesize Design
 
 Run the synthesis Process one time for each code and make sure the output File names are changed accordingly
 
@@ -188,16 +337,48 @@ The Liberty files are present in the library path,
 
 • Genus Script file with .tcl file Extension commands are executed one by one to synthesize the netlist. Or use source run.tcl command in the terminal window to view the netlist, and a log file will be created in the working folder.
 
-#### Fig 8: Synthesis RTL Schematic using case and ifelseif construct
+# Fig 8: Synthesis RTL Schematic using case and ifelseif construct
+CASE
 
-#### Fig 9: Area report of case and ifelseif construct
+<img width="1920" height="1080" alt="Screenshot 2026-12-09 213805" src="https://github.com/user-attachments/assets/91021708-1caa-4ea4-8073-b9829362977c" />
+IFELSEIF
 
-#### Fig 10: Power Report of case and ifelseif construct
+<img width="1920" height="1080" alt="Screenshot 2026-12-09 220433" src="https://github.com/user-attachments/assets/850f43ef-0e99-4d07-a085-d8344d21b41c" />
 
-#### Fig 11: Timing Report of case and ifelseif construct
+# Fig 9: Area report of case and ifelseif construct
+CASE
+<img width="1920" height="1080" alt="Screenshot 2026-12-09 213837" src="https://github.com/user-attachments/assets/b01b4fae-1bb9-4206-a822-87c16976b7e1" />
+IFELSEIF
+<img width="1920" height="1080" alt="Screenshot 2026-12-09 220546" src="https://github.com/user-attachments/assets/c37e0776-8646-4828-b596-49eb3620a83d" />
 
-#### Fig 12: Tabulate Area,Power and Timing Report Comparision of ALU using case and ifelseif construct
+# Fig 10: Power Report of case and ifelseif construct
+CASE
+<img width="1920" height="1080" alt="Screenshot 2026-12-09 214151" src="https://github.com/user-attachments/assets/3bc2d9dc-ad94-4aea-b2e8-fc82476a755e" />
+IFELSEIF
 
+<img width="1920" height="1080" alt="Screenshot 2026-12-09 220553" src="https://github.com/user-attachments/assets/ef622f97-9853-49ab-834b-9181557ee976" />
+
+# Fig 11: Timing Report of case and ifelseif construct
+CASE
+<img width="1920" height="1080" alt="Screenshot 2026-12-09 214157" src="https://github.com/user-attachments/assets/c1e03491-93c1-4993-bd03-58b88a71c2cd" />
+IFELSEIF
+<img width="1920" height="1080" alt="Screenshot 2026-12-09 220558" src="https://github.com/user-attachments/assets/bcad6634-e6af-4285-b2dd-8d7cdf023d41" />
+
+# Fig 12: Tabulate Area,Power and Timing Report Comparision of ALU using case and ifelseif construct
+| Metric | `alu_case` | `alu_ifelseif` | Difference |
+|--------|-----------:|---------------:|-----------:|
+| Cell Count | 1296 | 1296 | 0 |
+| Cell Area | 10265.078 | 10265.078 | 0 |
+| Net Area | 0.000 | 0.000 | 0 |
+| Total Area | 10265.078 | 10265.078 | 0 |
+| Leakage Power (W) | 3.72726e-05 | 3.72726e-05 | 0 |
+| Internal Power (W) | 5.07450e-04 | 5.07450e-04 | 0 |
+| Switching Power (W) | 2.18891e-04 | 2.18891e-04 | 0 |
+| Total Power (W) | 7.63614e-04 | 7.63614e-04 | 0 |
+| Critical Path Delay (ps) | 9717 | 9717 | 0 |
+| Timing Path Status | Unconstrained | Unconstrained | Same |
+| Startpoint | `b[2]` | `b[2]` | Same |
+| Endpoint | `y[31]` | `y[31]` | Same |
 ## Result
 The 32-bit ALU implemented using behavioural case statements and if–elseif constructs was successfully verified under Incisive (ncvlog/ncsim) for all tested vectors. Both implementations were functionally correct and synthesizable. Synthesis using Cadence Genus generated gate-level netlists along with area, timing, and power reports.
 A comparative analysis revealed that the case-statement-based ALU resulted in slightly lower area and better timing performance, while the if–elseif-based ALU exhibited higher logic complexity and marginally increased delay due to sequential decision evaluation. Both designs, however, produced identical functional outputs.
